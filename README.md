@@ -1,10 +1,11 @@
 # Atlas DataWorks: Apify Actors for marketplace, job and tender data
 
-Atlas DataWorks makes six Actors on the Apify Store that return public data from online marketplaces, job boards and public procurement sources as structured rows. This repository holds documentation and input examples for calling them; it holds no Actor source code.
+Atlas DataWorks makes seven Actors on the Apify Store that return public data from online marketplaces, job boards and public procurement sources as structured rows. This repository holds documentation and input examples for calling them; it holds no Actor source code.
 
 | Actor | What it does | Inputs | Price model | Examples |
 |---|---|---|---|---|
 | [Amazon products and price changes](https://apify.com/atlasdataworks/amazon-unified-extractor) | Read Amazon products by keyword, Best Sellers category or ASIN, and report what changed between runs | Keywords, categories or ASINs, and the Amazon domain | Pay per product, extra for detail pages and offers | [amazon netherlands asin price changes](https://apify.com/atlasdataworks/amazon-unified-extractor/examples/amazon-netherlands-asin-price-changes)<br>[monitor amazon buy box sellers](https://apify.com/atlasdataworks/amazon-unified-extractor/examples/monitor-amazon-buy-box-sellers)<br>[export amazon best sellers electronics](https://apify.com/atlasdataworks/amazon-unified-extractor/examples/export-amazon-best-sellers-electronics) |
+| [Amazon Best Sellers top 100](https://apify.com/atlasdataworks/amazon-bestsellers-scraper) | Read the full top 100 of any Amazon Best Sellers, New Releases or Movers and Shakers list, and mark what climbed, dropped, entered or left since your last run | List URLs, and optionally a zip code, a language and change tracking | Pay per product row | [amazon electronics best sellers top 100](https://apify.com/atlasdataworks/amazon-bestsellers-scraper/examples/amazon-electronics-best-sellers-top-100)<br>[track amazon best seller rank changes](https://apify.com/atlasdataworks/amazon-bestsellers-scraper/examples/track-amazon-best-seller-rank-changes)<br>[amazon germany digital cameras best sellers](https://apify.com/atlasdataworks/amazon-bestsellers-scraper/examples/amazon-germany-digital-cameras-best-sellers) |
 | [Walmart products](https://apify.com/atlasdataworks/walmart-scraper) | Read prices, was-prices, ratings and sellers from walmart.com | Keywords, list page URLs or item ids | Pay per product, a separate rate for item detail rows | [walmart tv discounts was price](https://apify.com/atlasdataworks/walmart-scraper/examples/walmart-tv-discounts-was-price)<br>[walmart first party vs marketplace sellers](https://apify.com/atlasdataworks/walmart-scraper/examples/walmart-first-party-vs-marketplace-sellers)<br>[get walmart product details by item id](https://apify.com/atlasdataworks/walmart-scraper/examples/get-walmart-product-details-by-item-id) |
 | [AliExpress search results](https://apify.com/atlasdataworks/aliexpress-search-scraper) | Read prices, orders sold, ratings and ship-from data for a chosen market | Keywords or category URLs, ship-to country and currency | Pay per product | [find dropshipping products for germany](https://apify.com/atlasdataworks/aliexpress-search-scraper/examples/find-dropshipping-products-for-germany)<br>[aliexpress uk delivery days and ship from](https://apify.com/atlasdataworks/aliexpress-search-scraper/examples/aliexpress-uk-delivery-days-and-ship-from)<br>[aliexpress regular price without welcome deal](https://apify.com/atlasdataworks/aliexpress-search-scraper/examples/aliexpress-regular-price-without-welcome-deal) |
 | [Etsy listings](https://apify.com/atlasdataworks/etsy-scraper) | Read listing prices, sale prices, shop ratings and badges | Keywords, or category and search page URLs | Pay per listing | [research etsy prices before listing](https://apify.com/atlasdataworks/etsy-scraper/examples/research-etsy-prices-before-listing)<br>[etsy wall art 20 to 50 usd](https://apify.com/atlasdataworks/etsy-scraper/examples/etsy-wall-art-20-to-50-usd)<br>[etsy star seller check soy candle](https://apify.com/atlasdataworks/etsy-scraper/examples/etsy-star-seller-check-soy-candle) |
@@ -44,6 +45,43 @@ Output. A real row from a product-detail run on amazon.de on 2026-10-17, trimmed
     "soldBy": "Amazon",
     "surface": "detail",
     "url": "https://www.amazon.de/dp/B08X19VZN8"
+  }
+]
+```
+
+### Amazon Best Sellers top 100
+
+Store page: [atlasdataworks/amazon-bestsellers-scraper](https://apify.com/atlasdataworks/amazon-bestsellers-scraper)
+
+Input ([examples/amazon-best-sellers.json](examples/amazon-best-sellers.json)), the same as the published example [amazon electronics best sellers top 100](https://apify.com/atlasdataworks/amazon-bestsellers-scraper/examples/amazon-electronics-best-sellers-top-100):
+
+```json
+{
+  "lists": [
+    "https://www.amazon.com/Best-Sellers-Electronics/zgbs/electronics/"
+  ],
+  "maxItemsPerList": 100
+}
+```
+
+Output. A real row from a run on amazon.com on 2026-12-23, with the title shortened. With `trackChanges` on, each row also says whether the product climbed, dropped, is new or is unchanged since your last run, and products that left the list come as rows of their own.
+
+```json
+[
+  {
+    "marketplace": "amazon.com",
+    "listType": "bestsellers",
+    "categoryName": "Electronics",
+    "rank": 2,
+    "asin": "B0GJTXVN9Z",
+    "url": "https://www.amazon.com/dp/B0GJTXVN9Z",
+    "title": "Apple AirTag (2nd Generation) - 4 Pack: Tracker for Keychain, Wallet, and More",
+    "price": {"amount":78.99,"currency":"USD","raw":"$78.99"},
+    "rating": 4.6,
+    "reviewCount": 15313,
+    "listComplete": true,
+    "deliveryLocation": "New York 10001",
+    "scrapedAt": "2026-12-23T07:59:51.839Z"
   }
 ]
 ```
@@ -244,6 +282,7 @@ You need an Apify account. Get your API token in Apify Console under Settings, A
 | Actor name | Input file |
 |---|---|
 | `atlasdataworks/amazon-unified-extractor` | `examples/amazon.json` |
+| `atlasdataworks/amazon-bestsellers-scraper` | `examples/amazon-best-sellers.json` |
 | `atlasdataworks/walmart-scraper` | `examples/walmart.json` |
 | `atlasdataworks/aliexpress-search-scraper` | `examples/aliexpress.json` |
 | `atlasdataworks/etsy-scraper` | `examples/etsy.json` |
@@ -316,17 +355,17 @@ In Claude Code:
 claude mcp add --transport http apify "https://mcp.apify.com?tools=atlasdataworks/walmart-scraper"
 ```
 
-To load all six:
+To load all seven:
 
 ```text
-https://mcp.apify.com?tools=atlasdataworks/amazon-unified-extractor,atlasdataworks/walmart-scraper,atlasdataworks/aliexpress-search-scraper,atlasdataworks/etsy-scraper,atlasdataworks/cee-tech-jobs-scraper,atlasdataworks/procurement-monitor
+https://mcp.apify.com?tools=atlasdataworks/amazon-unified-extractor,atlasdataworks/amazon-bestsellers-scraper,atlasdataworks/walmart-scraper,atlasdataworks/aliexpress-search-scraper,atlasdataworks/etsy-scraper,atlasdataworks/cee-tech-jobs-scraper,atlasdataworks/procurement-monitor
 ```
 
 See [Apify's MCP documentation](https://docs.apify.com/platform/integrations/mcp).
 
 ### n8n
 
-For any of the six Actors, use Apify's node, `@apify/n8n-nodes-apify` (n8n Cloud and self-hosted; see [Apify's n8n guide](https://docs.apify.com/platform/integrations/n8n)). Run the Actor by its name, paste an input file as the input JSON, and read the run's dataset.
+For any of the seven Actors, use Apify's node, `@apify/n8n-nodes-apify` (n8n Cloud and self-hosted; see [Apify's n8n guide](https://docs.apify.com/platform/integrations/n8n)). Run the Actor by its name, paste an input file as the input JSON, and read the run's dataset.
 
 For Amazon on self-hosted n8n there is also a community node, [`n8n-nodes-amazon-scraper`](https://www.npmjs.com/package/n8n-nodes-amazon-scraper): Settings, Community Nodes, Install.
 
