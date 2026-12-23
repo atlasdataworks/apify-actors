@@ -1,0 +1,10 @@
+{
+  "companies": [
+    "ashby:ramp",
+    "greenhouse:figma",
+    "greenhouse:reddit"
+  ],
+  "hasSalary": true,
+  "maxItemsPerCompany": 7,
+  "maxItems": 100
+}
