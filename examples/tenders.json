@@ -1,0 +1,11 @@
+{
+  "sources": "both",
+  "cpvCodes": [
+    "72"
+  ],
+  "tedCountries": [
+    "POL"
+  ],
+  "maxNotices": 50,
+  "deltaMode": true
+}
